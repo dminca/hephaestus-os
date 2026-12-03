@@ -34,9 +34,9 @@
     },
     {
       "repository": "simoarpe/ziggity",
-      "version": "v0.66.0",
-      "url": "https://github.com/simoarpe/ziggity/releases/download/v0.66.0/ziggity-v0.66.0-x86_64-linux-musl.tar.gz",
-      "sha256": "a2a09b2956d0b20340133b289b33b24489ce146eda760e6094d7c901f24f3c33",
+      "version": "v0.73.0",
+      "url": "https://github.com/simoarpe/ziggity/releases/download/v0.73.0/ziggity-v0.73.0-x86_64-linux-musl.tar.gz",
+      "sha256": "5c8bb28ad99de0e8edb55ad2dd1999fb6cbf4a7386ac1d91c18539d7d6197efa",
       "binaries": [
         "ziggity"
       ],
