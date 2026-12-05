@@ -74,6 +74,7 @@ modules:
   - type: script
     source: ghcr.io/blue-build/modules/script:latest@sha256:04bff0d405b71c7d49d5c7499ad7a42f1bcf5fa339c6381ddbeef376c332c122
     scripts:
+      - install-bramble.sh
       - install-flow-desktop.sh
       - install-jetbrains-mono-nerd-font.sh
       - install-profile.sh
