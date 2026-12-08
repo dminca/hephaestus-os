@@ -90,6 +90,19 @@ modules:
           title: Flathub Verified
         install:
           - com.nextcloud.desktopclient.nextcloud
+      - scope: user
+        notify: false
+        repo:
+          name: flathub-verified
+          title: Flathub Verified
+      - scope: user
+        notify: true
+        repo:
+          name: sonora
+          title: Sonora
+          url: https://sonorahq.github.io/sonora/sonora.flatpakrepo
+        install:
+          - io.github.nolight132.sonora
 
   - type: signing # this sets up the proper policy & signing files for signed images to work fully
     source: ghcr.io/blue-build/modules/signing:latest@sha256:2d5d3e8ab5411fc97a97a12e1beead74f7106f047ea87a58adf48c856b437108

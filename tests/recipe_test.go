@@ -137,29 +137,62 @@ func TestSystemFlatpaks(t *testing.T) {
 	if !strings.HasPrefix(module.Source, "ghcr.io/blue-build/modules/default-flatpaks:v2@sha256:") {
 		t.Fatal("Flatpak module source must match the v2 configuration")
 	}
-	var systemApps []string
+	var verifiedApps, sonoraApps []string
+	userVerified := false
 	for _, configuration := range module.Configurations {
-		if configuration.Scope == "system" {
-			if configuration.Repo.Name != "flathub-verified" {
-				t.Fatal("system Flatpaks must use the verified remote")
+		switch configuration.Repo.Name {
+		case "flathub-verified":
+			if configuration.Repo.URL != "" && configuration.Repo.URL != "https://dl.flathub.org/repo/flathub.flatpakrepo" {
+				t.Fatal("verified Flathub must use the official repository")
 			}
-			systemApps = append(systemApps, configuration.Install...)
-		} else {
-			t.Fatal("recipe must not add an unfiltered user remote")
-		}
-		dropin := readFile(t, filepath.Join(repository(t),
-			"files/system/etc/systemd/system/system-flatpak-setup.service.d/verified.conf"))
-		for _, command := range []string{
-			"ExecStartPre=/usr/bin/flatpak remote-add --system --if-not-exists --subset=verified",
-			"ExecStartPre=/usr/bin/flatpak remote-modify --system --subset=verified flathub-verified",
-		} {
-			if !strings.Contains(dropin, command) {
-				t.Fatalf("verified filtering must be enforced before installing Flatpaks: %s", command)
+			switch configuration.Scope {
+			case "system":
+				verifiedApps = append(verifiedApps, configuration.Install...)
+			case "user":
+				if userVerified || len(configuration.Install) != 0 {
+					t.Fatal("user verified Flathub must only provide runtimes")
+				}
+				userVerified = true
+			default:
+				t.Fatalf("unexpected verified Flathub scope: %s", configuration.Scope)
 			}
+		case "sonora":
+			if configuration.Scope != "user" || configuration.Repo.URL != "https://sonorahq.github.io/sonora/sonora.flatpakrepo" {
+				t.Fatal("Sonora must use its official signed repository in user scope")
+			}
+			if !userVerified {
+				t.Fatal("user verified Flathub remote is required for Sonora's runtime")
+			}
+			userDropin := readFile(t, filepath.Join(repository(t),
+				"files/system/etc/systemd/user/user-flatpak-setup.service.d/verified.conf"))
+			for _, command := range []string{
+				"ExecStartPre=/usr/bin/flatpak remote-add --user --if-not-exists --subset=verified",
+				"ExecStartPre=/usr/bin/flatpak remote-modify --user --subset=verified flathub-verified",
+			} {
+				if !strings.Contains(userDropin, command) {
+					t.Fatalf("user verified filtering must be enforced before installing Flatpaks: %s", command)
+				}
+			}
+			sonoraApps = append(sonoraApps, configuration.Install...)
+		default:
+			t.Fatalf("unexpected Flatpak remote: %s", configuration.Repo.Name)
 		}
 	}
-	if !slices.Equal(systemApps, []string{"com.nextcloud.desktopclient.nextcloud"}) {
-		t.Fatalf("unexpected system Flatpaks: %v", systemApps)
+	dropin := readFile(t, filepath.Join(repository(t),
+		"files/system/etc/systemd/system/system-flatpak-setup.service.d/verified.conf"))
+	for _, command := range []string{
+		"ExecStartPre=/usr/bin/flatpak remote-add --system --if-not-exists --subset=verified",
+		"ExecStartPre=/usr/bin/flatpak remote-modify --system --subset=verified flathub-verified",
+	} {
+		if !strings.Contains(dropin, command) {
+			t.Fatalf("verified filtering must be enforced before installing Flatpaks: %s", command)
+		}
+	}
+	if !slices.Equal(verifiedApps, []string{"com.nextcloud.desktopclient.nextcloud"}) {
+		t.Fatalf("unexpected verified Flatpaks: %v", verifiedApps)
+	}
+	if !slices.Equal(sonoraApps, []string{"io.github.nolight132.sonora"}) {
+		t.Fatalf("unexpected Sonora Flatpaks: %v", sonoraApps)
 	}
 	for _, application := range []string{
 		"com.nextcloud.desktopclient.nextcloud",
