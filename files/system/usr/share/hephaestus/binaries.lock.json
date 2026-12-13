@@ -34,9 +34,9 @@
     },
     {
       "repository": "simoarpe/ziggity",
-      "version": "v0.73.0",
-      "url": "https://github.com/simoarpe/ziggity/releases/download/v0.73.0/ziggity-v0.73.0-x86_64-linux-musl.tar.gz",
-      "sha256": "5c8bb28ad99de0e8edb55ad2dd1999fb6cbf4a7386ac1d91c18539d7d6197efa",
+      "version": "v0.75.0",
+      "url": "https://github.com/simoarpe/ziggity/releases/download/v0.75.0/ziggity-v0.75.0-x86_64-linux-musl.tar.gz",
+      "sha256": "42d95f56693d1053ccb2d613401dc5af080108d51a2bf9a7be1760e392550054",
       "binaries": [
         "ziggity"
       ],
@@ -44,9 +44,9 @@
     },
     {
       "repository": "pranshuparmar/witr",
-      "version": "v0.3.4",
-      "url": "https://github.com/pranshuparmar/witr/releases/download/v0.3.4/witr-linux-amd64",
-      "sha256": "d99098c61002f9b8a5337977d527dbe8ee29453f2a62c531038ea2749ea738eb",
+      "version": "v0.4.0",
+      "url": "https://github.com/pranshuparmar/witr/releases/download/v0.4.0/witr-linux-amd64",
+      "sha256": "17edcebf0382ae506caf55804fe0afa24d0e8972ebc72f8eb82c4f2ec69fb93e",
       "binaries": [
         "witr"
       ],
