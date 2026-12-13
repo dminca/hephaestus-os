@@ -130,14 +130,14 @@ func TestLockTools(t *testing.T) {
 			)
 			for _, scenario := range scenarios {
 				t.Run(scenario.name, func(t *testing.T) {
-					checkLockScenario(t, binary, tool, scenario)
+					checkLockScenario(t, binary, scenario)
 				})
 			}
 		})
 	}
 }
 
-func checkLockScenario(t *testing.T, binary, tool string, scenario lockScenario) {
+func checkLockScenario(t *testing.T, binary string, scenario lockScenario) {
 	t.Helper()
 	root := t.TempDir()
 	assets := filepath.Join(root, "files/system/usr/share/hephaestus")
@@ -212,7 +212,7 @@ func checkLockScenario(t *testing.T, binary, tool string, scenario lockScenario)
 		}
 		witrPinned := false
 		for _, artifact := range actual.Artifacts {
-			if artifact.Repository == "pranshuparmar/witr" && artifact.Version == "v0.3.4" {
+			if artifact.Repository == "pranshuparmar/witr" && artifact.Version == "v0.4.0" {
 				witrPinned = true
 			}
 		}

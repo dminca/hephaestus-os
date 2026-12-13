@@ -39,12 +39,12 @@ var artifacts = []artifactSpec{
 		binaries: []string{"websocat"}, license: "MIT",
 	},
 	{
-		repository: "simoarpe/ziggity", version: "v0.73.0",
+		repository: "simoarpe/ziggity", version: "v0.75.0",
 		filename: "ziggity-{version}-x86_64-linux-musl.tar.gz",
 		binaries: []string{"ziggity"}, license: "MIT",
 	},
 	{
-		repository: "pranshuparmar/witr", version: "v0.3.4",
+		repository: "pranshuparmar/witr", version: "v0.4.0",
 		filename: "witr-linux-amd64",
 		binaries: []string{"witr"}, license: "MIT",
 	},
