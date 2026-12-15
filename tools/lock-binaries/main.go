@@ -39,7 +39,7 @@ var artifacts = []artifactSpec{
 		binaries: []string{"websocat"}, license: "MIT",
 	},
 	{
-		repository: "simoarpe/ziggity", version: "v0.75.0",
+		repository: "simoarpe/ziggity", version: "v0.76.0",
 		filename: "ziggity-{version}-x86_64-linux-musl.tar.gz",
 		binaries: []string{"ziggity"}, license: "MIT",
 	},
@@ -49,7 +49,7 @@ var artifacts = []artifactSpec{
 		binaries: []string{"witr"}, license: "MIT",
 	},
 	{
-		repository: "modem-dev/hunk", version: "v0.25.0",
+		repository: "modem-dev/hunk", version: "v0.26.0",
 		filename: "hunkdiff-linux-x64.tar.gz",
 		binaries: []string{"hunk"}, license: "MIT",
 	},
