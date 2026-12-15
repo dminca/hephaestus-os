@@ -28,7 +28,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - uses: rhysd/action-setup-vim@febef33995d6649302e9d88dda81e071b68f16a7 # v1
+      - uses: rhysd/action-setup-vim@6bdd3f21930f4d3603cae241f2addd0df566dad8 # v1
         with:
           neovim: true
           version: stable
@@ -81,7 +81,7 @@ jobs:
 
       # the build is fully handled by the reusable github action
       - name: Build Custom Image
-        uses: blue-build/github-action@fb86c457fd3d0e13d5e9c1875c6305cf28b09234 # v1.14.0
+        uses: blue-build/github-action@141f3f31c0f717d697be0bde0ae1660400ffd8e7 # v1.14.2
         with:
           recipe: ${{ matrix.recipe }}
           cli_version: v0.9.42
