@@ -49,7 +49,7 @@ func TestBraveRecipe(t *testing.T) {
 		"enabled=0",
 		"gpgcheck=1",
 		"gpgkey=https://brave-browser-rpm-release.s3.brave.com/brave-core.asc",
-		"includepkgs=brave-browser",
+		"includepkgs=brave-browser brave-keyring",
 	} {
 		if !slices.Contains(strings.Split(repo, "\n"), line) {
 			t.Errorf("Brave repository is missing %q", line)
@@ -102,7 +102,7 @@ func TestBraveInstall(t *testing.T) {
 				t.Fatalf("installation success = %t, want %t: %s", success, scenario.wantSuccess, output)
 			}
 			calls := readFile(t, log)
-			if !strings.Contains(calls, "dnf5 install --assumeyes --setopt=install_weak_deps=False --enable-repo=brave-browser brave-browser\n") {
+			if !strings.Contains(calls, "dnf5 install --assumeyes --best --setopt=install_weak_deps=False --enable-repo=brave-browser brave-browser\n") {
 				t.Fatalf("expected scoped Brave installation, got:\n%s", calls)
 			}
 			if scenario.dnfFails {
