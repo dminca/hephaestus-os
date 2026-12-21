@@ -59,16 +59,18 @@ func TestBraveRecipe(t *testing.T) {
 
 func TestBraveInstall(t *testing.T) {
 	for _, scenario := range []struct {
-		name        string
-		dnfFails    bool
-		rpmFails    bool
-		missingFile string
-		wantSuccess bool
+		name          string
+		dnfFails      bool
+		rpmFails      bool
+		missingFile   string
+		nonExecutable bool
+		wantSuccess   bool
 	}{
 		{name: "installed", wantSuccess: true},
 		{name: "installation fails", dnfFails: true},
 		{name: "package missing", rpmFails: true},
 		{name: "executable missing", missingFile: "brave-browser"},
+		{name: "executable is not executable", nonExecutable: true},
 		{name: "desktop entry missing", missingFile: "brave-browser.desktop"},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
@@ -76,14 +78,18 @@ func TestBraveInstall(t *testing.T) {
 			log := filepath.Join(root, "calls")
 			for _, command := range []string{"dnf5", "rpm"} {
 				stub := "#!/bin/bash\nprintf '%s %s\\n' \"" + command + "\" \"$*\" >> \"$CALL_LOG\"\n"
-				if command == "dnf5" && scenario.dnfFails || command == "rpm" && scenario.rpmFails {
+				if (command == "dnf5" && scenario.dnfFails) || (command == "rpm" && scenario.rpmFails) {
 					stub += "exit 1\n"
 				}
 				writeFile(t, filepath.Join(root, command), stub, 0o755)
 			}
 			for _, file := range []string{"brave-browser", "brave-browser.desktop"} {
 				if file != scenario.missingFile {
-					writeFile(t, filepath.Join(root, file), "", 0o755)
+					mode := os.FileMode(0o644)
+					if file == "brave-browser" && !scenario.nonExecutable {
+						mode = 0o755
+					}
+					writeFile(t, filepath.Join(root, file), "", mode)
 				}
 			}
 			script := readFile(t, filepath.Join(repository(t), "files/scripts/install-brave.sh"))
@@ -108,7 +114,8 @@ func TestBraveInstall(t *testing.T) {
 			if !strings.Contains(calls, "rpm -q brave-browser\n") {
 				t.Fatalf("expected installed package check, got:\n%s", calls)
 			}
-			if scenario.missingFile != "" && !strings.Contains(output, "Brave Browser executable or desktop entry is missing") {
+			if (scenario.missingFile != "" || scenario.nonExecutable) &&
+				!strings.Contains(output, "Brave Browser executable or desktop entry is missing") {
 				t.Fatalf("missing file diagnostic not reported: %s", output)
 			}
 		})
