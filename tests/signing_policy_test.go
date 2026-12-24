@@ -1,16 +1,18 @@
 package tests
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
 	"gopkg.in/yaml.v3"
 )
 
-func TestSigningPolicyPreservesSecureblueDefaults(t *testing.T) {
+func TestVendorSigningPolicy(t *testing.T) {
 	recipe := readFile(t, filepath.Join(repository(t), "recipes/recipe.yml"))
 	var config struct {
 		Modules []struct {
@@ -21,58 +23,85 @@ func TestSigningPolicyPreservesSecureblueDefaults(t *testing.T) {
 	if err := yaml.Unmarshal([]byte(recipe), &config); err != nil {
 		t.Fatal(err)
 	}
-	prepared := false
-	signed := false
+	found := false
 	for _, module := range config.Modules {
-		if module.Type == "script" {
-			for _, script := range module.Scripts {
-				if script == "install-signing-policy.sh" {
-					prepared = true
-				}
-			}
-		}
 		if module.Type == "signing" {
-			if !prepared {
-				t.Fatal("Secureblue policy must be installed before the signing module")
+			t.Fatal("BlueBuild signing module writes the vendor policy to /etc")
+		}
+		for _, script := range module.Scripts {
+			if script == "install-signing-policy.sh" {
+				found = true
 			}
-			signed = true
 		}
 	}
-	if !signed {
-		t.Fatal("signing module is missing")
+	if !found {
+		t.Fatal("vendor signing policy script must be included in the recipe")
 	}
 
-	const policy = `{"default":[{"type":"reject"}],"transports":{"docker":{"":[{"type":"reject"}],"ghcr.io/secureblue":[{"type":"sigstoreSigned","keyPath":"/secureblue.pub"}]}}}`
+	const base = `{"default":[{"type":"reject"}],"transports":{"docker":{"":[{"type":"reject"}],"ghcr.io/secureblue":[{"type":"sigstoreSigned","keyPath":"/secureblue.pub"}]}}}`
+	key := readFile(t, filepath.Join(repository(t), "cosign.pub"))
 	for _, scenario := range []struct {
-		name   string
-		source string
-		ok     bool
+		name  string
+		base  string
+		key   string
+		valid bool
 	}{
-		{"secure policy", policy, true},
-		{"permissive default", strings.Replace(policy, `"type":"reject"`, `"type":"insecureAcceptAnything"`, 1), false},
-		{"permissive docker fallback", strings.Replace(policy, `"":[{"type":"reject"}]`, `"":[{"type":"insecureAcceptAnything"}]`, 1), false},
-		{"existing image rule", strings.Replace(policy, `"ghcr.io/secureblue"`, `"ghcr.io/dminca/hephaestus-os"`, 1), false},
-		{"invalid JSON", `{`, false},
+		{"secure policy", base, key, true},
+		{"invalid key", base, "invalid", false},
+		{"permissive default", strings.Replace(base, `"type":"reject"`, `"type":"insecureAcceptAnything"`, 1), key, false},
+		{"permissive docker fallback", strings.Replace(base, `"":[{"type":"reject"}]`, `"":[{"type":"insecureAcceptAnything"}]`, 1), key, false},
+		{"conflicting tag", strings.Replace(base, `"ghcr.io/secureblue":`, `"ghcr.io/dminca/hephaestus-os:latest":[{"type":"reject"}],"ghcr.io/secureblue":`, 1), key, false},
+		{"invalid JSON", `{`, key, false},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
-			directory := t.TempDir()
-			source := filepath.Join(directory, "source.json")
-			destination := filepath.Join(directory, "destination.json")
-			writeFile(t, source, scenario.source, 0o644)
-			writeFile(t, destination, "unchanged", 0o644)
-			command := exec.Command("bash", filepath.Join(repository(t), "files/scripts/install-signing-policy.sh"), source, destination)
+			root := t.TempDir()
+			policy := filepath.Join(root, "usr/share/containers/policy.json")
+			keySource := filepath.Join(root, "etc/pki/containers/hephaestus-os.pub")
+			if err := os.MkdirAll(filepath.Dir(policy), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.MkdirAll(filepath.Dir(keySource), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			writeFile(t, policy, scenario.base, 0o644)
+			writeFile(t, keySource, scenario.key, 0o644)
+			command := exec.Command("bash", filepath.Join(repository(t), "files/scripts/install-signing-policy.sh"), root)
 			command.Env = append(os.Environ(), "IMAGE_REGISTRY=ghcr.io/dminca", "IMAGE_NAME=hephaestus-os")
 			output, err := command.CombinedOutput()
-			if (err == nil) != scenario.ok {
-				t.Fatalf("success=%v, want %v: %s", err == nil, scenario.ok, output)
+			if (err == nil) != scenario.valid {
+				t.Fatalf("success=%v, want %v: %s", err == nil, scenario.valid, output)
 			}
-			got := readFile(t, destination)
-			want := "unchanged"
-			if scenario.ok {
-				want = policy
+			if !scenario.valid {
+				if got := readFile(t, policy); got != scenario.base {
+					t.Fatal("failed build changed vendor policy")
+				}
+				return
 			}
-			if got != want {
-				t.Fatalf("destination policy = %q, want %q", got, want)
+
+			var got, expected map[string]any
+			if err := json.Unmarshal([]byte(readFile(t, policy)), &got); err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal([]byte(base), &expected); err != nil {
+				t.Fatal(err)
+			}
+			docker := expected["transports"].(map[string]any)["docker"].(map[string]any)
+			docker["ghcr.io/dminca/hephaestus-os"] = []any{map[string]any{
+				"type": "sigstoreSigned", "keyPath": "/usr/share/pki/containers/hephaestus-os.pub",
+				"signedIdentity": map[string]any{"type": "matchRepository"},
+			}}
+			if !reflect.DeepEqual(got, expected) {
+				t.Fatalf("vendor policy differs: got %#v, want %#v", got, expected)
+			}
+			if gotKey := readFile(t, filepath.Join(root, "usr/share/pki/containers/hephaestus-os.pub")); gotKey != key {
+				t.Fatal("vendor public key differs from build key")
+			}
+			registry := filepath.Join(root, "usr/share/containers/registries.d/dminca-hephaestus-os.yaml")
+			if gotConfig := readFile(t, registry); gotConfig != "docker:\n  ghcr.io/dminca/hephaestus-os:\n    use-sigstore-attachments: true\n" {
+				t.Fatalf("unexpected registry configuration: %s", gotConfig)
+			}
+			if _, err := os.Stat(filepath.Join(root, "etc/containers/policy.json")); !os.IsNotExist(err) {
+				t.Fatalf("vendor setup must not create /etc/containers/policy.json: %v", err)
 			}
 		})
 	}
