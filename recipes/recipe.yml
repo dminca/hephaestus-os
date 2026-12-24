@@ -79,6 +79,7 @@ modules:
       - install-jetbrains-mono-nerd-font.sh
       - install-profile.sh
       - install-fd.sh
+      - install-signing-policy.sh
 
   # Temporary: avoid the overlapping schemas introduced by blue-build/schema#23.
   # The source digest still selects v2; this alias leaves this module's options unchecked by the schema.
