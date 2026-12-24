@@ -133,7 +133,7 @@ func (module recipeModule) installsSystemFlatpak(application string) bool {
 }
 
 func TestSystemFlatpaks(t *testing.T) {
-	module := readRecipeModule(t, "default-flatpaks@v2")
+	module := readRecipeModule(t, "default-flatpaks@v2-pinned")
 	if !strings.HasPrefix(module.Source, "ghcr.io/blue-build/modules/default-flatpaks:v2@sha256:") {
 		t.Fatal("Flatpak module source must match the v2 configuration")
 	}

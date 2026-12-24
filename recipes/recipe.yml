@@ -80,7 +80,9 @@ modules:
       - install-profile.sh
       - install-fd.sh
 
-  - type: default-flatpaks@v2
+  # Temporary: avoid the overlapping schemas introduced by blue-build/schema#23.
+  # The source digest still selects v2; this alias leaves this module's options unchecked by the schema.
+  - type: default-flatpaks@v2-pinned
     source: ghcr.io/blue-build/modules/default-flatpaks:v2@sha256:8a567e7b9ab6baa1e1f690adf799feb08b24e3a51dd0c458d23eb2cfa18a1d17
     configurations:
       - scope: system
