@@ -8,7 +8,7 @@ description: Secureblue Kinoite with personal workstation customizations.
 # the base image to build on top of (FROM) and the version tag to use
 base-image: ghcr.io/secureblue/kinoite-main-hardened
 image-version: latest # You can pin to a specific version of Fedora as well
-blue-build-tag: v0.9.42
+blue-build-tag: v0.9.43
 nushell-version: 0.113.1@sha256:11610351f920a8284a0b60032e9d9e3d26d1fe273f431d30835306c18aa32ddb
 platforms:
   - linux/amd64
@@ -69,7 +69,7 @@ modules:
         - gstreamer1
         - gstreamer1-plugin-libav
   - type: brew
-    source: ghcr.io/blue-build/modules/brew:latest@sha256:46aa07ce405c6198a255d13df9b003e2bcd5b3aee30efa3204d04df483da5935
+    source: ghcr.io/blue-build/modules/brew:latest@sha256:acbd8e6376c2782d6567a748ef003c6c03c0baaeb2b8762cbc8b662cb64e7e5a
     brew-analytics: false
   - type: script
     source: ghcr.io/blue-build/modules/script:latest@sha256:04bff0d405b71c7d49d5c7499ad7a42f1bcf5fa339c6381ddbeef376c332c122
