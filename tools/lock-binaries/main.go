@@ -24,7 +24,7 @@ type artifactSpec struct {
 
 var artifacts = []artifactSpec{
 	{
-		repository: "cue-lang/cue", version: "v0.18.0",
+		repository: "cue-lang/cue", version: "v0.18.1",
 		filename: "cue_{version}_linux_amd64.tar.gz",
 		binaries: []string{"cue"}, license: "Apache-2.0",
 	},
@@ -44,7 +44,7 @@ var artifacts = []artifactSpec{
 		binaries: []string{"ziggity"}, license: "MIT",
 	},
 	{
-		repository: "pranshuparmar/witr", version: "v0.4.0",
+		repository: "pranshuparmar/witr", version: "v0.5.0",
 		filename: "witr-linux-amd64",
 		binaries: []string{"witr"}, license: "MIT",
 	},
