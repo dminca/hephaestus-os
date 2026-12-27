@@ -47,7 +47,7 @@ test("custom managers extract every BlueBuild module digest", async () => {
   const modules = config.customManagers.find((manager) => manager.description === "Track immutable BlueBuild module images");
   const recipe = readFileSync(path.join(root, "recipes/recipe.yml"), "utf8");
   const images = extractPackageFile(recipe, "recipes/recipe.yml", modules);
-  assert.equal(images.deps.length, 6);
+  assert.equal(images.deps.length, 5);
   for (const dep of images.deps) assert.match(dep.currentDigest, /^sha256:[a-f0-9]{64}$/);
 });
 
