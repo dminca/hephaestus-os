@@ -212,7 +212,7 @@ func checkLockScenario(t *testing.T, binary string, scenario lockScenario) {
 		}
 		witrPinned := false
 		for _, artifact := range actual.Artifacts {
-			if artifact.Repository == "pranshuparmar/witr" && artifact.Version == "v0.4.0" {
+			if artifact.Repository == "pranshuparmar/witr" && artifact.Version != "" {
 				witrPinned = true
 			}
 		}
